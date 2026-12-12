@@ -14,14 +14,20 @@ if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
   throw new Error("POSTS.json must name between 1 and 4 posts");
 }
 const seen = new Set<string>();
+const handles = new Set<string>();
 for (const post of posts) {
-  if (typeof post !== "string" || !/^https:\/\/x\.com\/[^/]+\/status\/\d+$/.test(post)) {
+  const match = typeof post === "string" ? post.match(/^https:\/\/x\.com\/([^/]+)\/status\/\d+$/) : null;
+  if (!match) {
     throw new Error(`not an X post address: ${String(post)}`);
   }
+  handles.add(match[1].toLowerCase());
   if (seen.has(post)) {
     throw new Error(`duplicate post address: ${post}`);
   }
   seen.add(post);
+}
+if (handles.size !== 1) {
+  throw new Error("all posts must come from one X account");
 }
 
 mkdirSync(outputDir, { recursive: true });
